@@ -5,12 +5,17 @@ over USB. Canon never shipped a driver for recent macOS versions, and the
 printer speaks no PostScript, PCL, PDF or AirPrint, so macOS can't drive it
 out of the box.
 
-It has two parts:
+It has three parts:
 
 * `rastertomp560`, a CUPS filter that converts CUPS raster into the
   printer's native command stream (Canon "BJRaster3": `ESC (` setup
   commands, multi-line raster blocks with PackBits compression, wrapped in
   the IVEC XML job envelope the MP5xx series expects).
+* `commandtomp560`, a CUPS command filter for `ReportLevels`. It and
+  `rastertomp560` (at the start of each job) ask the printer for its ink
+  status with an IVEC `GetStatus` request on the USB back channel and report
+  the BSCCe `CIR:` levels as CUPS `marker-*` attributes, so macOS can show
+  them. The MP560 reports levels coarsely, so expect values like 100 or 40.
 * `CanonMP560.ppd`, a PPD that matches the printer's IEEE 1284 device ID
   (`MFG:Canon;MDL:MP560 series;CMD:BJL,BJRaster3,...`). It uses macOS's
   built-in `cgpdftoraster` and the standard `usb` backend.
@@ -25,6 +30,7 @@ It has two parts:
 | Source | Automatic, Rear tray, Cassette |
 | Two-sided | Off, Long-Edge Binding, Short-Edge Binding (built-in duplex unit) |
 | Media | Plain paper |
+| Ink levels | Shown in Printers & Scanners > Options & Supplies > Supply Levels |
 
 Tested on a real MP560 over USB: the 600 dpi colour test page and a
 two-sided (long-edge) 4-page job print correctly on Letter plain paper.
@@ -93,6 +99,12 @@ Remove everything with `sudo make uninstall`.
   raster file and decode it:
   `./build/mp560decode -v stream.bin out` lists every command and writes
   `out-1.ppm`.
+
+* `./build/mp560usb` prints the printer's USB device ID, and
+  `./build/mp560usb send file.xml` sends raw data and prints the replies
+  (use it only while nothing is printing).
+* To refresh the ink levels by hand:
+  `printf '#CUPS-COMMAND\nReportLevels\n' > /tmp/levels.cmd && lp -d Canon_MP560 -o document-format=application/vnd.cups-command /tmp/levels.cmd`
 
 ## Credits and licence
 

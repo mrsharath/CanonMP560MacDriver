@@ -52,4 +52,6 @@ if grep -q "ESC (\\$" <(./build/mp560decode -v "$OUT/letter-gray-600.bin" "$OUT/
   echo "FAIL simplex job contains ESC (\$"; fail=1
 fi
 
+cc -Wall -Wno-deprecated-declarations -Wno-unused-function -o "$OUT/test-status" tests/test-status.c -lcups && "$OUT/test-status" || fail=1
+
 exit $fail

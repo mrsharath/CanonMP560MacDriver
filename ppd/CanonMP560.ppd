@@ -27,6 +27,8 @@
 *cupsModelNumber: 560
 *cupsLanguages: "en"
 *cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/MP560Driver/Filter/rastertomp560"
+*cupsFilter: "application/vnd.cups-command 0 /Library/Printers/MP560Driver/Filter/commandtomp560"
+*cupsCommands: "ReportLevels"
 
 *% ---------------------------------------------------------------
 *% Page sizes. Margins: left/right 10pt, top 9pt, bottom 15pt.

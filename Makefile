@@ -10,13 +10,19 @@ DEVICE_URI ?= $(shell lpinfo -v 2>/dev/null | awk '/usb:\/\/Canon\/MP560/ {print
 
 BUILD = build
 
-all: $(BUILD)/rastertomp560 $(BUILD)/mp560decode
+all: $(BUILD)/rastertomp560 $(BUILD)/commandtomp560 $(BUILD)/mp560decode $(BUILD)/mp560usb
 
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/rastertomp560: src/rastertomp560.c | $(BUILD)
+$(BUILD)/rastertomp560: src/rastertomp560.c src/mp560status.h | $(BUILD)
 	$(CC) $(CFLAGS) $(ARCHS) -o $@ $< -lcups
+
+$(BUILD)/commandtomp560: src/commandtomp560.c src/mp560status.h | $(BUILD)
+	$(CC) $(CFLAGS) $(ARCHS) -o $@ $< -lcups
+
+$(BUILD)/mp560usb: tools/mp560usb.c | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $< -framework IOKit -framework CoreFoundation
 
 $(BUILD)/mp560decode: tools/mp560decode.c | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $<
@@ -26,9 +32,10 @@ test: all
 
 # --- install/uninstall need sudo; queue works as an admin user ----------
 
-install: $(BUILD)/rastertomp560
+install: $(BUILD)/rastertomp560 $(BUILD)/commandtomp560
 	install -d -o root -g wheel -m 755 $(FILTER_DIR)
 	install -o root -g wheel -m 755 $(BUILD)/rastertomp560 $(FILTER_DIR)/rastertomp560
+	install -o root -g wheel -m 755 $(BUILD)/commandtomp560 $(FILTER_DIR)/commandtomp560
 	install -o root -g wheel -m 644 ppd/CanonMP560.ppd $(PPD_DIR)/CanonMP560.ppd
 
 queue:
@@ -38,7 +45,7 @@ queue:
 
 uninstall:
 	-lpadmin -x $(QUEUE)
-	rm -f $(FILTER_DIR)/rastertomp560 $(PPD_DIR)/CanonMP560.ppd
+	rm -f $(FILTER_DIR)/rastertomp560 $(FILTER_DIR)/commandtomp560 $(PPD_DIR)/CanonMP560.ppd
 	-rmdir $(FILTER_DIR) $(PREFIX_DIR)
 
 clean:
