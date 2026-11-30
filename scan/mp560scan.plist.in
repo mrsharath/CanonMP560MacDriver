@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>@LABEL@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>@SUPPORT@/mp560-escl.py</string>
+    <string>--port</string>
+    <string>@PORT@</string>
+    <string>--name</string>
+    <string>@NAME@</string>
+    @SHARE@
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardErrorPath</key>
+  <string>@LOG@</string>
+  <key>StandardOutPath</key>
+  <string>@LOG@</string>
+</dict>
+</plist>
