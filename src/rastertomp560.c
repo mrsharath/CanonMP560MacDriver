@@ -485,7 +485,8 @@ int main(int argc, char *argv[])
     int rotate = duplex && !h.Tumble && (page % 2) == 0;
 
     if (page == 1) {
-      mp560_query_levels(5.0);                     /* ink levels for macOS */
+      if (mp560_status_available())
+        mp560_query_levels(5.0);                   /* ink levels for macOS */
       putbuf(XML_START, sizeof XML_START - 1);
       reset_printer();
       if (duplex)                                  /* ESC ($: duplex on */

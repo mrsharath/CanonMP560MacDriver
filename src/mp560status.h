@@ -98,6 +98,14 @@ static void mp560_report_levels(const int levels[MP560_NTANKS])
   fprintf(stderr, "STATE: %cmarker-supply-low-warning\n", low ? '+' : '-');
 }
 
+/* Ink status needs the USB back channel. Over Wi-Fi the queue uses LPD,
+ * which is send-only, so the query is skipped there. */
+static int mp560_status_available(void)
+{
+  const char *uri = getenv("DEVICE_URI");
+  return !uri || !strncmp(uri, "usb:", 4);
+}
+
 /* Send GetStatus to the printer on stdout and read the reply from the
  * back channel. Reports levels and returns 1 on success. Does nothing
  * harmful if the backend has no back channel. */
