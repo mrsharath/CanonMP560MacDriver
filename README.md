@@ -33,7 +33,8 @@ It has three parts:
 | Ink levels | Shown in Printers & Scanners > Options & Supplies > Supply Levels |
 
 Tested on a real MP560 over USB: the 600 dpi colour test page and a
-two-sided (long-edge) 4-page job print correctly on Letter plain paper.
+two-sided (long-edge) 4-page job print correctly on Letter plain paper,
+and ink levels show up in macOS Supply Levels.
 
 Not supported yet: photo paper modes, borderless printing, and printing over
 Wi-Fi (BJNP). Margins are 10 pt left/right, 9 pt top and 15 pt bottom.
