@@ -26,8 +26,8 @@ It has two parts:
 | Two-sided | Off, Long-Edge Binding, Short-Edge Binding (built-in duplex unit) |
 | Media | Plain paper |
 
-Tested on a real MP560 over USB: the 600 dpi colour test page prints
-correctly on Letter plain paper.
+Tested on a real MP560 over USB: the 600 dpi colour test page and a
+two-sided (long-edge) 4-page job print correctly on Letter plain paper.
 
 Not supported yet: photo paper modes, borderless printing, and printing over
 Wi-Fi (BJNP). Margins are 10 pt left/right, 9 pt top and 15 pt bottom.
