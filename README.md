@@ -103,6 +103,47 @@ python3 tests/make-testpage.py /tmp/mp560-duplex.pdf letter 4 && lp -d Canon_MP5
 
 Remove everything with `sudo make uninstall`.
 
+## Scanning
+
+The MP560's scanner speaks Canon's own protocol, which macOS doesn't know.
+SANE's `pixma` backend does, so `scan/` adds two ways to use it:
+
+* `mp560-escl.py`, a small eSCL (AirScan) bridge. It advertises the scanner
+  to this Mac through Bonjour, the same way AirPrint scanners show up, and
+  runs each scan with SANE's `scanimage`. Image Capture, Preview
+  (File > Import from Scanner) and Printers & Scanners then see a scanner
+  called "Canon MP560". It offers the flatbed at 75, 150, 300 and 600 dpi,
+  colour or grayscale, any scan area, as JPEG, PNG or PDF.
+* `mp560scan`, a command-line tool for one page:
+  `scan/mp560scan -r 300 page.pdf` (`-g` for grayscale, `-a x,y,w,h` in mm
+  for an area, up to 2400 dpi).
+
+Both work with the printer on Wi-Fi (BJNP, found as `CanonMP560.local`; edit
+`scan/sane.d/pixma.conf` if yours has another name) or on USB.
+
+Install SANE from Homebrew, then the bridge. Both install for your user
+only and need no `sudo`:
+
+```bash
+brew install sane-backends
+```
+
+```bash
+make -C scan install
+```
+
+This copies the bridge to `~/Library/Application Support/MP560Scan/` and
+starts it at login with a LaunchAgent. It listens on port 8560 and is only
+advertised to this Mac; `make -C scan install SHARE=1` also advertises it to
+other devices on the network. `make -C scan status` shows whether it's
+running (log: `~/Library/Logs/MP560Scan.log`), and `make -C scan uninstall`
+removes it.
+
+Tested on a real MP560 over Wi-Fi: JPEG and PDF scans through the eSCL
+bridge, cancelling a scan part way, and a full-page colour scan through
+ImageCaptureCore (the framework Image Capture uses; `make -C scan test-ica`
+repeats it). A full page takes about 20 seconds at 150 dpi.
+
 ## Troubleshooting
 
 * Job errors show up in `/var/log/cups/error_log`. Run
@@ -118,9 +159,15 @@ Remove everything with `sudo make uninstall`.
 * To refresh the ink levels by hand:
   `printf '#CUPS-COMMAND\nReportLevels\n' > /tmp/levels.cmd && lp -d Canon_MP560 -o document-format=application/vnd.cups-command /tmp/levels.cmd`
 
+* Scanning: run the bridge in the foreground with `make -C scan run` to see
+  every eSCL request, or test SANE directly with
+  `SANE_CONFIG_DIR=scan/sane.d scanimage -L`.
+
 ## Credits and licence
 
 The command sequence follows the reverse-engineered MP560 description in
 [Gutenprint](https://gimp-print.sourceforge.io/)'s `print-canon.c`. This is
-an independent, much smaller implementation of that protocol, released under
+an independent, much smaller implementation of that protocol. Scanning uses
+[SANE](http://www.sane-project.org/)'s `pixma` backend through `scanimage`.
+Everything here is released under
 the GNU General Public License v2 or later (see `LICENSE`).

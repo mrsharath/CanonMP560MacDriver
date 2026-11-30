@@ -1,0 +1,55 @@
+#!/bin/sh
+# Scan one page from the Canon PIXMA MP560 on the command line, with SANE.
+#
+#   mp560scan [-r dpi] [-g] [-a x,y,w,h] output.{pdf,jpg,png,tiff}
+#
+#   -r dpi       75, 150, 300 (default), 600, 1200 or 2400
+#   -g           grayscale instead of colour
+#   -a x,y,w,h   scan area in mm from the top-left corner (default: whole glass)
+#
+# The file format follows the output file's extension.
+
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+support="$HOME/Library/Application Support/MP560Scan"
+if [ -z "$SANE_CONFIG_DIR" ]; then
+  if [ -d "$here/sane.d" ]; then SANE_CONFIG_DIR="$here/sane.d"; else SANE_CONFIG_DIR="$support/sane.d"; fi
+fi
+export SANE_CONFIG_DIR
+
+scanimage=$(command -v scanimage || true)
+for c in /opt/homebrew/bin/scanimage /usr/local/bin/scanimage; do
+  [ -n "$scanimage" ] || { [ -x "$c" ] && scanimage=$c; }
+done
+[ -n "$scanimage" ] || { echo "scanimage not found: brew install sane-backends" >&2; exit 1; }
+
+res=300 mode=Color area=
+while getopts r:ga:h opt; do
+  case $opt in
+    r) res=$OPTARG ;;
+    g) mode=Gray ;;
+    a) area=$OPTARG ;;
+    *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+[ $# -eq 1 ] || { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+out=$1
+
+case $(echo "${out##*.}" | tr A-Z a-z) in
+  pdf) fmt=pdf ;; jpg|jpeg) fmt=jpeg ;; png) fmt=png ;; tif|tiff) fmt=tiff ;; pnm|ppm|pgm) fmt=pnm ;;
+  *) echo "unknown file type: $out (use .pdf, .jpg, .png or .tiff)" >&2; exit 1 ;;
+esac
+
+device=${MP560_DEVICE:-$("$scanimage" -f '%d%n' 2>/dev/null | grep MP560 | sort | head -n 1)}
+[ -n "$device" ] || { echo "MP560 scanner not found (is it on and on USB or Wi-Fi?)" >&2; exit 1; }
+
+set -- -d "$device" --resolution "$res" --mode "$mode" --format "$fmt" -o "$out"
+if [ -n "$area" ]; then
+  IFS=, read -r x y w h <<EOF
+$area
+EOF
+  set -- "$@" -l "$x" -t "$y" -x "$w" -y "$h"
+fi
+echo "Scanning on $device at $res dpi..." >&2
+exec "$scanimage" "$@"
