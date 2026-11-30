@@ -24,7 +24,7 @@ $(BUILD)/mp560decode: tools/mp560decode.c | $(BUILD)
 test: all
 	./tests/run-tests.sh
 
-# --- the targets below change system files and need sudo ---------------
+# --- install/uninstall need sudo; queue works as an admin user ----------
 
 install: $(BUILD)/rastertomp560
 	install -d -o root -g wheel -m 755 $(FILTER_DIR)

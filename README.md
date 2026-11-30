@@ -25,6 +25,9 @@ It has two parts:
 | Source | Automatic, Rear tray, Cassette |
 | Media | Plain paper |
 
+Tested on a real MP560 over USB: the 600 dpi colour test page prints
+correctly on Letter plain paper.
+
 Not supported yet: photo paper modes, borderless, duplex, and printing over
 Wi-Fi (BJNP). Margins are 10 pt left/right, 9 pt top and 15 pt bottom.
 
@@ -47,14 +50,15 @@ printing.
 
 ## Install
 
-These steps change system files and need an admin password.
+`make install` copies files into `/Library` and needs `sudo`. `make queue` runs
+`lpadmin`, which works from an admin account without `sudo`.
 
 ```bash
 sudo make install
 ```
 
 ```bash
-sudo make queue
+make queue
 ```
 
 `make install` copies the filter to
