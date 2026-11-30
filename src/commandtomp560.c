@@ -30,6 +30,10 @@ int main(int argc, char *argv[])
     line[strcspn(line, "\r\n")] = 0;
     if (line[0] == '#' || !line[0]) continue;
     if (!strcasecmp(line, "ReportLevels")) {
+      if (!mp560_status_available()) {
+        fputs("INFO: Ink levels are only available when the printer is connected by USB\n", stderr);
+        continue;
+      }
       fputs("STATE: +cups-waiting-for-job-completed\n", stderr);
       if (!mp560_query_levels(10.0)) {
         fputs("WARNING: Printer did not report ink levels\n", stderr);

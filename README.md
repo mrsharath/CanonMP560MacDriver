@@ -36,8 +36,8 @@ Tested on a real MP560 over USB: the 600 dpi colour test page and a
 two-sided (long-edge) 4-page job print correctly on Letter plain paper,
 and ink levels show up in macOS Supply Levels.
 
-Not supported yet: photo paper modes, borderless printing, and printing over
-Wi-Fi (BJNP). Margins are 10 pt left/right, 9 pt top and 15 pt bottom.
+Not supported yet: photo paper modes, borderless printing, and ink levels
+over Wi-Fi. Margins are 10 pt left/right, 9 pt top and 15 pt bottom.
 
 ## Build and test
 
@@ -68,6 +68,17 @@ sudo make install
 ```bash
 make queue
 ```
+
+For Wi-Fi, add a second queue that sends the same printer data to the
+printer's network LPD service (found through Bonjour):
+
+```bash
+make queue-wifi
+```
+
+This adds `Canon_MP560_WiFi`. Printing, quality, colour and two-sided all
+work the same way. Ink levels are only read over USB, because LPD can't send
+anything back to the Mac.
 
 `make install` copies the filter to
 `/Library/Printers/MP560Driver/Filter/` and the PPD to

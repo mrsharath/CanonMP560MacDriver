@@ -7,6 +7,8 @@ FILTER_DIR = $(PREFIX_DIR)/Filter
 PPD_DIR    = /Library/Printers/PPDs/Contents/Resources
 QUEUE     ?= Canon_MP560
 DEVICE_URI ?= $(shell lpinfo -v 2>/dev/null | awk '/usb:\/\/Canon\/MP560/ {print $$2; exit}')
+WIFI_QUEUE ?= Canon_MP560_WiFi
+WIFI_URI  ?= $(shell lpinfo -v 2>/dev/null | awk '/dnssd:\/\/Canon%20MP560/ {print $$2; exit}')
 
 BUILD = build
 
@@ -43,12 +45,19 @@ queue:
 	lpadmin -p $(QUEUE) -E -v "$(DEVICE_URI)" -P $(PPD_DIR)/CanonMP560.ppd \
 	  -D "Canon MP560" -L "USB" -o printer-is-shared=false
 
+# Wi-Fi queue: the printer's Bonjour LPD service, same driver.
+queue-wifi:
+	@test -n "$(WIFI_URI)" || { echo "MP560 not found on the network (set WIFI_URI=lpd://<printer>/auto)"; exit 1; }
+	lpadmin -p $(WIFI_QUEUE) -E -v "$(WIFI_URI)" -P $(PPD_DIR)/CanonMP560.ppd \
+	  -D "Canon MP560 (Wi-Fi)" -L "Wi-Fi" -o printer-is-shared=false
+
 uninstall:
 	-lpadmin -x $(QUEUE)
+	-lpadmin -x $(WIFI_QUEUE)
 	rm -f $(FILTER_DIR)/rastertomp560 $(FILTER_DIR)/commandtomp560 $(PPD_DIR)/CanonMP560.ppd
 	-rmdir $(FILTER_DIR) $(PREFIX_DIR)
 
 clean:
 	rm -rf $(BUILD) tests/out
 
-.PHONY: all test install queue uninstall clean
+.PHONY: all test install queue queue-wifi uninstall clean
