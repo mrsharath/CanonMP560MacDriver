@@ -69,21 +69,25 @@ class Scanner:
         self.busy = threading.Lock()
 
     def find_device(self):
+        env = dict(self.env)
+        env.setdefault("SANE_DEBUG_BJNP", "2")
         try:
-            out = subprocess.run(
+            r = subprocess.run(
                 [self.scanimage, "-f", "%d%n"],
-                env=self.env, capture_output=True, text=True, timeout=60,
-            ).stdout
+                env=env, capture_output=True, text=True, timeout=60,
+            )
         except (OSError, subprocess.SubprocessError) as e:
             log("scanner lookup failed:", e)
             return None
+        out = r.stdout
         devices = [d.strip() for d in out.splitlines() if "MP560" in d]
         # Prefer USB (faster, names look like pixma:04A9173E_...) over BJNP.
         devices.sort(key=lambda d: 0 if "04A9173E" in d.upper() else 1)
         if devices:
             log("using scanner", devices[0])
             return devices[0]
-        log("no MP560 found by SANE")
+        detail = [l for l in r.stderr.splitlines() if "ERROR" in l or "rror" in l or "not found" in l]
+        log("no MP560 found by SANE;", " | ".join(detail[-6:]) or r.stderr.strip()[-400:])
         return None
 
     def current_device(self, refresh=False):
@@ -147,10 +151,12 @@ class Jobs:
 
     def _run(self, job):
         try:
-            for attempt in (0, 1):
-                device = self.scanner.current_device(refresh=attempt == 1)
+            for attempt in range(3):
+                # Look the scanner up again on retries: BJNP discovery over
+                # Wi-Fi sometimes misses the printer on the first try.
+                device = self.scanner.current_device(refresh=attempt > 0)
                 if not device:
-                    break
+                    continue
                 cmd = self.scanner.command(device, job.settings, job.format)
                 log("scan", job.id[:8], " ".join(cmd[1:]))
                 with open(job.path, "wb") as out:
