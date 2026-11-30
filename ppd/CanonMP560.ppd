@@ -1,0 +1,120 @@
+*PPD-Adobe: "4.3"
+*%
+*% Canon PIXMA MP560 - CUPS raster driver (rastertomp560)
+*% Licensed under the GNU General Public License v2 or later.
+*%
+*FormatVersion: "4.3"
+*FileVersion: "0.1.0"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "MP560.PPD"
+*Manufacturer: "Canon"
+*Product: "(MP560 series)"
+*ModelName: "Canon MP560 series"
+*ShortNickName: "Canon MP560 series"
+*NickName: "Canon PIXMA MP560 (rastertomp560)"
+*1284DeviceID: "MFG:Canon;MDL:MP560 series;CMD:BJL,BJRaster3,BSCCe,NCCe,IVEC,IVECPLI;"
+*PSVersion: "(3010.000) 0"
+*LanguageLevel: "3"
+*ColorDevice: True
+*DefaultColorSpace: RGB
+*FileSystem: False
+*Throughput: "1"
+*LandscapeOrientation: Plus90
+*TTRasterizer: Type42
+*cupsVersion: 2.3
+*cupsManualCopies: True
+*cupsModelNumber: 560
+*cupsLanguages: "en"
+*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/MP560Driver/Filter/rastertomp560"
+
+*% ---------------------------------------------------------------
+*% Page sizes. Margins: left/right 10pt, top 9pt, bottom 15pt.
+*% ---------------------------------------------------------------
+*OpenUI *PageSize/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: Letter
+*PageSize Letter/US Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageSize Legal/US Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageSize A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageSize A5/A5: "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*PageSize B5/B5 (JIS): "<</PageSize[516 729]/ImagingBBox null>>setpagedevice"
+*PageSize Executive/Executive: "<</PageSize[522 756]/ImagingBBox null>>setpagedevice"
+*PageSize 4x6/4 x 6 in: "<</PageSize[288 432]/ImagingBBox null>>setpagedevice"
+*PageSize 5x7/5 x 7 in: "<</PageSize[360 504]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: Letter
+*PageRegion Letter/US Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageRegion Legal/US Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageRegion A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageRegion A5/A5: "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*PageRegion B5/B5 (JIS): "<</PageSize[516 729]/ImagingBBox null>>setpagedevice"
+*PageRegion Executive/Executive: "<</PageSize[522 756]/ImagingBBox null>>setpagedevice"
+*PageRegion 4x6/4 x 6 in: "<</PageSize[288 432]/ImagingBBox null>>setpagedevice"
+*PageRegion 5x7/5 x 7 in: "<</PageSize[360 504]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+
+*DefaultImageableArea: Letter
+*ImageableArea Letter: "10 15 602 783"
+*ImageableArea Legal: "10 15 602 999"
+*ImageableArea A4: "10 15 585 833"
+*ImageableArea A5: "10 15 410 586"
+*ImageableArea B5: "10 15 506 720"
+*ImageableArea Executive: "10 15 512 747"
+*ImageableArea 4x6: "10 15 278 423"
+*ImageableArea 5x7: "10 15 350 495"
+
+*DefaultPaperDimension: Letter
+*PaperDimension Letter: "612 792"
+*PaperDimension Legal: "612 1008"
+*PaperDimension A4: "595 842"
+*PaperDimension A5: "420 595"
+*PaperDimension B5: "516 729"
+*PaperDimension Executive: "522 756"
+*PaperDimension 4x6: "288 432"
+*PaperDimension 5x7: "360 504"
+
+*% ---------------------------------------------------------------
+*% Paper source
+*% ---------------------------------------------------------------
+*OpenUI *InputSlot/Paper Source: PickOne
+*OrderDependency: 20 AnySetup *InputSlot
+*DefaultInputSlot: Auto
+*InputSlot Auto/Automatically Select: "<</MediaPosition 0>>setpagedevice"
+*InputSlot Rear/Rear Tray: "<</MediaPosition 1>>setpagedevice"
+*InputSlot Cassette/Cassette: "<</MediaPosition 2>>setpagedevice"
+*CloseUI: *InputSlot
+
+*OpenUI *MediaType/Media Type: PickOne
+*OrderDependency: 25 AnySetup *MediaType
+*DefaultMediaType: Plain
+*MediaType Plain/Plain Paper: "<</MediaType(Plain)>>setpagedevice"
+*CloseUI: *MediaType
+
+*% ---------------------------------------------------------------
+*% Colour and quality
+*% ---------------------------------------------------------------
+*OpenUI *ColorModel/Color Mode: PickOne
+*OrderDependency: 30 AnySetup *ColorModel
+*DefaultColorModel: RGB
+*ColorModel RGB/Color: "<</cupsColorSpace 19/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
+*ColorModel Gray/Grayscale: "<</cupsColorSpace 18/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
+*CloseUI: *ColorModel
+
+*OpenUI *cupsPrintQuality/Quality: PickOne
+*OrderDependency: 40 AnySetup *cupsPrintQuality
+*DefaultcupsPrintQuality: Normal
+*cupsPrintQuality Draft/Draft (300 dpi): "<</HWResolution[300 300]>>setpagedevice"
+*cupsPrintQuality Normal/Normal (600 dpi): "<</HWResolution[600 600]>>setpagedevice"
+*CloseUI: *cupsPrintQuality
+
+*DefaultResolution: 600dpi
+
+*% Fonts (needed only for PostScript input via CUPS)
+*DefaultFont: Courier
+*Font Courier: Standard "(002.004S)" Standard ROM
+*Font Helvetica: Standard "(001.006S)" Standard ROM
+*Font Times-Roman: Standard "(001.007S)" Standard ROM
