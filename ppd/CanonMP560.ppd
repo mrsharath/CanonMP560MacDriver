@@ -88,6 +88,18 @@
 *InputSlot Cassette/Cassette: "<</MediaPosition 2>>setpagedevice"
 *CloseUI: *InputSlot
 
+*% ---------------------------------------------------------------
+*% Automatic two-sided printing (built-in duplex unit, plain paper)
+*% ---------------------------------------------------------------
+*cupsBackSide: Normal
+*OpenUI *Duplex/Two-Sided: PickOne
+*OrderDependency: 22 AnySetup *Duplex
+*DefaultDuplex: None
+*Duplex None/Off: "<</Duplex false/Tumble false>>setpagedevice"
+*Duplex DuplexNoTumble/Long-Edge Binding: "<</Duplex true/Tumble false>>setpagedevice"
+*Duplex DuplexTumble/Short-Edge Binding: "<</Duplex true/Tumble true>>setpagedevice"
+*CloseUI: *Duplex
+
 *OpenUI *MediaType/Media Type: PickOne
 *OrderDependency: 25 AnySetup *MediaType
 *DefaultMediaType: Plain

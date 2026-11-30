@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write a one-page PDF test chart (text, CMYK/RGB patches, gray ramp,
-alignment border) for the MP560 driver. Usage: make-testpage.py out.pdf [letter|a4]"""
+alignment border) for the MP560 driver. Usage: make-testpage.py out.pdf [letter|a4] [pages]"""
 import sys
 
 out = sys.argv[1]
@@ -53,16 +53,20 @@ text(40, H - 535, "Line weights 0.1pt .. 2.05pt", 9)
 text(40, 120, "The quick brown fox jumps over the lazy dog. 0123456789", 14)
 text(40, 100, "Small text: The quick brown fox jumps over the lazy dog.", 6)
 
-content = "\n".join(ops).encode("latin-1")
-# objects: 1 catalog, 2 pages, 3 font, 4 content, 5.. page objects
-kids = " ".join("%d 0 R" % (5 + i) for i in range(npages))
+base = list(ops)
+# objects: 1 catalog, 2 pages, 3 font, then per page: page object + content
+kids = " ".join("%d 0 R" % (4 + 2 * i) for i in range(npages))
 objs = [
     b"<< /Type /Catalog /Pages 2 0 R >>",
     ("<< /Type /Pages /Kids [%s] /Count %d >>" % (kids, npages)).encode(),
     b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream",
-] + [("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>" % (W, H)).encode()
-     for _ in range(npages)]
+]
+for i in range(npages):
+    ops = list(base)
+    text(40, 50, "Page %d of %d  (this line is at the BOTTOM of the page)" % (i + 1, npages), 16)
+    content = "\n".join(ops).encode("latin-1")
+    objs.append(("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>" % (W, H, 5 + 2 * i)).encode())
+    objs.append(b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream")
 pdf = bytearray(b"%PDF-1.4\n")
 offs = []
 for i, o in enumerate(objs, 1):

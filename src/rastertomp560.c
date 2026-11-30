@@ -13,7 +13,8 @@
  *
  * Supported: plain paper, 300 dpi (Draft) and 600 dpi (Normal), colour
  * or grayscale, Letter/Legal/A4/A5/B5/Executive/4x6/5x7, rear tray,
- * cassette or automatic source selection. Simplex only.
+ * cassette or automatic source selection, and automatic two-sided
+ * printing (long or short edge).
  *
  * Usage (as a CUPS filter):
  *   rastertomp560 job user title copies options [file]
@@ -475,10 +476,20 @@ int main(int argc, char *argv[])
       nch = 4; strcpy(order, "CMYK");
     }
 
+    /* Two-sided printing. The duplexer turns the sheet over along its
+     * long edge, so for long-edge binding every back side (2nd, 4th ...
+     * page) is rotated 180 degrees. Short-edge binding needs no rotation. */
+    int duplex = h.Duplex != 0;
+    int rotate = duplex && !h.Tumble && (page % 2) == 0;
+
     if (page == 1) {
       putbuf(XML_START, sizeof XML_START - 1);
       reset_printer();
+      if (duplex)                                  /* ESC ($: duplex on */
+        esc_cmd_v('$', 9, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02);
     }
+    fprintf(stderr, "DEBUG: page %d %s%s\n", page, duplex ? "duplex" : "simplex",
+            duplex ? (h.Tumble ? " short-edge" : " long-edge") : "");
     write_page_header(md, mono, slot_code, pp, pw_pt, ph_pt, nch, order);
 
     row = realloc(row, h.cupsBytesPerLine);
@@ -489,11 +500,24 @@ int main(int argc, char *argv[])
     for (int i = 1; i < nch; i++)
       if (chs[i].line_len * 2 + 16 > pkcap) { pkcap = chs[i].line_len * 2 + 16; pkbuf = realloc(pkbuf, pkcap); }
 
-    unsigned src_y = 0;
-    int have_row = 0;
+    /* For rotated pages the whole raster is buffered first. */
+    unsigned char *pagebuf = NULL;
+    if (rotate) {
+      pagebuf = malloc((size_t)h.cupsBytesPerLine * h.cupsHeight);
+      if (!pagebuf) { fputs("ERROR: out of memory\n", stderr); return 1; }
+      for (unsigned r = 0; r < h.cupsHeight; r++) {
+        unsigned char *dst = pagebuf + (size_t)r * h.cupsBytesPerLine;
+        if (cupsRasterReadPixels(ras, dst, h.cupsBytesPerLine) != h.cupsBytesPerLine)
+          memset(dst, cs == CUPS_CSPACE_K ? 0 : 255, h.cupsBytesPerLine);
+      }
+    }
+
+    unsigned src_y = rotate ? h.cupsHeight : 0;
+    int have_row = rotate;
     int lines_in_block = 0;
     for (int y = 0; y < out_h && !canceled; y++) {
-      int want = y0 + (int)(y * sy);
+      int yo = rotate ? out_h - 1 - y : y;
+      int want = y0 + (int)(yo * sy);
       /* read raster rows up to the one we need */
       while (want >= 0 && src_y <= (unsigned)want && src_y < h.cupsHeight) {
         if (cupsRasterReadPixels(ras, row, h.cupsBytesPerLine) != h.cupsBytesPerLine) {
@@ -503,12 +527,14 @@ int main(int argc, char *argv[])
         have_row = 1;
       }
       int blank_src = !have_row || want < 0 || (unsigned)want >= h.cupsHeight;
+      const unsigned char *src = rotate && !blank_src
+                                 ? pagebuf + (size_t)want * h.cupsBytesPerLine : row;
 
       for (int x = 0; x < out_w; x++) {
-        int sxp = x0 + (int)(x * sx);
+        int sxp = x0 + (int)((rotate ? out_w - 1 - x : x) * sx);
         unsigned char c = 0, m = 0, yy = 0, k = 0;
         if (!blank_src && sxp >= 0 && (unsigned)sxp < h.cupsWidth) {
-          const unsigned char *p = row + sxp * bpp;
+          const unsigned char *p = src + sxp * bpp;
           if (gray_in)
             k = cs == CUPS_CSPACE_K ? p[0] : (unsigned char)(255 - p[0]);
           else
@@ -539,6 +565,8 @@ int main(int argc, char *argv[])
       cupsRasterReadPixels(ras, row, h.cupsBytesPerLine);
       src_y++;
     }
+
+    free(pagebuf);
 
     put8(0x0c);                                   /* eject */
     esc_cmd_v('b', 1, 0x00);

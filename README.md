@@ -23,12 +23,13 @@ It has two parts:
 | Color | Color (CMYK, 3-level cyan/magenta at 600 dpi), Grayscale (black ink only) |
 | Paper | Letter, Legal, A4, A5, B5 (JIS), Executive, 4x6, 5x7 |
 | Source | Automatic, Rear tray, Cassette |
+| Two-sided | Off, Long-Edge Binding, Short-Edge Binding (built-in duplex unit) |
 | Media | Plain paper |
 
 Tested on a real MP560 over USB: the 600 dpi colour test page prints
 correctly on Letter plain paper.
 
-Not supported yet: photo paper modes, borderless, duplex, and printing over
+Not supported yet: photo paper modes, borderless printing, and printing over
 Wi-Fi (BJNP). Margins are 10 pt left/right, 9 pt top and 15 pt bottom.
 
 ## Build and test
@@ -72,6 +73,14 @@ Print the test page:
 
 ```bash
 python3 tests/make-testpage.py /tmp/mp560-test.pdf letter && lp -d Canon_MP560 /tmp/mp560-test.pdf
+```
+
+To check two-sided printing (4 pages on 2 sheets; "Page N" sits at the
+bottom of every page, so on long-edge output both sides read the same way up
+when you flip the sheet like a book):
+
+```bash
+python3 tests/make-testpage.py /tmp/mp560-duplex.pdf letter 4 && lp -d Canon_MP560 -o Duplex=DuplexNoTumble /tmp/mp560-duplex.pdf
 ```
 
 Remove everything with `sudo make uninstall`.

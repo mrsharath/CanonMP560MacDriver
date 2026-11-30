@@ -40,4 +40,16 @@ run a4-color-600     "$OUT/test-a4.pdf"     PageSize=A4 ColorModel=RGB cupsPrint
 python3 tests/make-testpage.py "$OUT/two-pages.pdf" letter 2
 run two-pages "$OUT/two-pages.pdf" PageSize=Letter ColorModel=Gray cupsPrintQuality=Draft
 
+# two-sided: back sides are rotated 180 degrees for long-edge binding only
+python3 tests/make-testpage.py "$OUT/four-pages.pdf" letter 4
+run duplex-long  "$OUT/four-pages.pdf" PageSize=Letter ColorModel=Gray cupsPrintQuality=Draft Duplex=DuplexNoTumble
+run duplex-short "$OUT/four-pages.pdf" PageSize=Letter ColorModel=Gray cupsPrintQuality=Draft Duplex=DuplexTumble
+for name in duplex-long duplex-short; do
+  grep -q "ESC (\\$" <(./build/mp560decode -v "$OUT/$name.bin" "$OUT/$name") \
+    || { echo "FAIL $name: no ESC (\$ duplex command"; fail=1; }
+done
+if grep -q "ESC (\\$" <(./build/mp560decode -v "$OUT/letter-gray-600.bin" "$OUT/letter-gray-600"); then
+  echo "FAIL simplex job contains ESC (\$"; fail=1
+fi
+
 exit $fail
