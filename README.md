@@ -1,4 +1,4 @@
-# Canon PIXMA MP560 driver for macOS
+# PIXMA MP560 driver for macOS
 
 A small CUPS driver that lets a current Mac print to a Canon PIXMA MP560
 over USB. Canon never shipped a driver for recent macOS versions, and the
